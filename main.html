@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VENOM OS - AI Assistant</title>
+    <link rel="stylesheet" href="main.css">
+</head>
+<body>
+    <div class="chat-container">
+        <div class="sidebar">
+            <div class="venom-logo">VENOM OS</div>
+            <div class="new-chat-button">+ New Chat</div>
+            <div class="chat-history">
+                <!-- Chat history items will be dynamically added here -->
+            </div>
+            <div class="settings-button">Settings</div>
+        </div>
+        <div class="main-content">
+            <div class="chat-header">
+                <h2>AI Assistant</h2>
+            </div>
+            <div class="chat-messages" id="chat-messages">
+                <!-- Chat messages will be dynamically added here -->
+                <div class="message bot-message">
+                    <div class="message-avatar">V</div>
+                    <div class="message-bubble">
+                        <p>Greetings. I am VENOM OS. How may I assist you?</p>
+                    </div>
+                </div>
+            </div>
+            <div class="chat-input-area">
+                <textarea id="user-input" placeholder="Ask VENOM OS..."></textarea>
+                <button id="send-button">Send</button>
+            </div>
+        </div>
+    </div>
+    <script src="main.js"></script>
+</body>
+</html>
