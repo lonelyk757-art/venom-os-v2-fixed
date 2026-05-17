@@ -63,6 +63,7 @@ async function sendMessage() {
     displayMessage('bot', 'Thinking...');
 
     try {
+        console.log("Attempting to connect to Groq...");
         const groqResponse = await fetch('https://api.groq.com/openai/v1/chat/completions', {
             method: 'POST',
             headers: {
@@ -75,6 +76,12 @@ async function sendMessage() {
                 temperature: 0.7
             })
         });
+
+        if (!groqResponse.ok) {
+            const errorData = await groqResponse.json();
+            throw new Error(`Groq API Error: ${errorData.error?.message || groqResponse.statusText}`);
+        }
+
         const groqData = await groqResponse.json();
         const groqReply = groqData.choices[0].message.content;
 
@@ -82,16 +89,45 @@ async function sendMessage() {
         displayMessage('bot', groqReply);
         currentChat.push({ sender: 'bot', text: groqReply });
 
-        if (currentChat.length === 2) {
-            const newTitle = userText.substring(0, 30) + (userText.length > 30 ? "..." : "");
-            chatHistory[chatHistory.length - 1].title = newTitle;
-            renderChatHistory();
-        }
-
     } catch (error) {
-        console.error("Error communicating with AI:", error);
-        chatMessages.lastChild.remove();
-        displayMessage('bot', "Error: Could not connect to AI. Please check your network connection.");
+        console.error("Groq Connection Failed:", error);
+        
+        // Fallback to Gemini
+        try {
+            console.log("Attempting to connect to Gemini as fallback...");
+            const geminiResponse = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent?key=${GEMINI_API_KEY}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    contents: [{ parts: [{ text: userText }] }]
+                })
+            });
+
+            if (!geminiResponse.ok) {
+                const errorData = await geminiResponse.json();
+                throw new Error(`Gemini API Error: ${errorData.error?.message || geminiResponse.statusText}`);
+            }
+
+            const geminiData = await geminiResponse.json();
+            const geminiReply = geminiData.candidates[0].content.parts[0].text;
+
+            chatMessages.lastChild.remove();
+            displayMessage('bot', geminiReply + " (via Gemini Fallback)");
+            currentChat.push({ sender: 'bot', text: geminiReply });
+
+        } catch (geminiError) {
+            console.error("Gemini Connection Failed:", geminiError);
+            chatMessages.lastChild.remove();
+            displayMessage('bot', "CRITICAL ERROR: All AI systems offline. " + error.message);
+        }
+    }
+
+    if (currentChat.length === 2) {
+        const newTitle = userText.substring(0, 30) + (userText.length > 30 ? "..." : "");
+        chatHistory[chatHistory.length - 1].title = newTitle;
+        renderChatHistory();
     }
 }
 
